@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sfaa Gallery</title>
+  <style>
+    :root {
+      --bg: #06080c;
+      --card: rgba(18, 24, 36, 0.78);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #f5f7fa;
+      --muted: #9ba6b8;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 15% 5%, rgba(139, 92, 246, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(56, 189, 248, 0.18), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(16, 185, 129, 0.08), transparent 55%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px 16px 64px;
+      overflow-x: hidden;
+    }
+
+    /* Gerbang Sandi Sederhana & Responsif */
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background:
+        radial-gradient(circle at 20% 15%, rgba(139, 92, 246, 0.24), transparent 45%),
+        radial-gradient(circle at 80% 85%, rgba(56, 189, 248, 0.18), transparent 45%),
+        rgba(6, 8, 12, 0.96);
+      backdrop-filter: blur(14px);
+    }
+    .gate.hidden {
+      display: none;
+    }
+    .gate-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 26px 22px;
+      border-radius: 24px;
+      background: rgba(16, 22, 34, 0.94);
+      border: 1px solid var(--border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+    .gate-card h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+    }
+    .gate-card p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.5;
+      margin-bottom: 18px;
+    }
+    .gate-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(8, 11, 17, 0.92);
+      color: var(--text);
+      font-size: 14px;
+      text-align: center;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .gate-input:focus {
+      border-color: rgba(125, 211, 252, 0.55);
+    }
+    .gate-btn {
+      width: 100%;
+      padding: 13px 16px;
+      border: none;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #090c10;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .gate-btn:active {
+      opacity: 0.85;
+    }
+    .gate-err {
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--err);
+      min-height: 16px;
+    }
+
+    .wrap { max-width: 1020px; margin: 0 auto; }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 30px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #38bdf8;
+      box-shadow: 0 0 10px rgba(56, 189, 248, 0.8);
+    }
+    .pill {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .hero { margin-bottom: 22px; }
+    .eyebrow {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    h1 {
+      font-size: clamp(32px, 7vw, 52px);
+      line-height: 1.06;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .desc {
+      color: var(--muted);
+      font-size: 15px;
+      max-width: 560px;
+      line-height: 1.55;
+    }
+
+    .filter-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 22px 0 24px;
+    }
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; }
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+    }
+    .filter-btn.active {
+      background: #ffffff;
+      color: #090c10;
+      font-weight: 600;
+      border-color: transparent;
+      box-shadow: 0 8px 20px rgba(255, 255, 255, 0.14);
+    }
+
+    .empty-box {
+      border: 1px dashed rgba(255, 255, 255, 0.18);
+      border-radius: 24px;
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--muted);
+      background: var(--card);
+      line-height: 1.6;
+      backdrop-filter: blur(14px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .media-card {
+      position: relative;
+      border-radius: 20px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+    }
+    .media-card:active {
+      transform: scale(0.98);
+    }
+    .media-thumb {
+      width: 100%;
+      height: 245px;
+      object-fit: cover;
+      display: block;
+      background: #05070a;
+      pointer-events: none;
+    }
+    .media-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #f8fafc;
+      background: rgba(9, 13, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    .type-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      color: #bae6fd;
+      background: rgba(14, 165, 233, 0.22);
+      border: 1px solid rgba(125, 211, 252, 0.28);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+    }
+    .caption {
+      padding: 11px 14px;
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      background: rgba(10, 14, 22, 0.65);
+    }
+
+    /* Lightbox Modal */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      background: rgba(4, 6, 10, 0.84);
+      backdrop-filter: blur(16px);
+    }
+    .lightbox.open {
+      display: flex;
+    }
+    .lightbox-panel {
+      width: 100%;
+      max-width: 780px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      border-radius: 26px;
+      background: rgba(16, 22, 34, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.7);
+    }
+    .lightbox-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+      max-height: 68vh;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #05070b;
+    }
+    .lightbox-stage img,
+    .lightbox-stage video {
+      max-width: 100%;
+      max-height: 68vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      display: block;
+      border-radius: 14px;
+    }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 2px 4px;
+    }
+    .lightbox-title {
+      font-size: 13px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      flex: 1;
+      min-width: 160px;
+    }
+    .lightbox-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      background: #ffffff;
+      color: #090c10;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .dl-btn:disabled { opacity: 0.6; cursor: wait; }
+    .close-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Gerbang Sandi -->
+  <div id="passwordGate" class="gate" role="dialog" aria-modal="true" aria-label="Masukkan sandi galeri">
+    <form id="passwordForm" class="gate-card" onsubmit="return window.checkGalleryPass(event)">
+      <h2>Sfaa Gallery</h2>
+      <p>Masukkan sandi terlebih dahulu untuk membuka galeri Sfaa.</p>
+      <input id="passwordInput" class="gate-input" type="password" placeholder="Masukkan sandi" autocomplete="off" />
+      <button id="passwordSubmit" class="gate-btn" type="submit" onclick="return window.checkGalleryPass(event)">Masuk Galeri</button>
+      <div id="passwordErr" class="gate-err"></div>
+    </form>
+  </div>
+
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span> Sfaa Gallery</div>
+      <span id="countBadge" class="pill">Memuat...</span>
+    </div>
+
+    <section class="hero">
+      <div class="eyebrow">SFAA VISUAL SPACE</div>
+      <h1>Sfaa moments,<br/><em>modernly kept.</em></h1>
+      <p class="desc">Koleksi foto dan video Sfaa yang tersimpan rapi dalam satu ruang visual.</p>
+    </section>
+
+    <div class="filter-rows">
+      <div class="filters" id="categoryFilters"></div>
+      <div class="filters" id="typeFilters">
+        <button class="filter-btn active" data-type="all" type="button">Semua</button>
+        <button class="filter-btn" data-type="image" type="button">Foto</button>
+        <button class="filter-btn" data-type="video" type="button">Video</button>
+      </div>
+    </div>
+
+    <div id="galleryContainer" class="empty-box">Memuat galeri Sfaa...</div>
+  </div>
+
+  <!-- Modal Pembesaran Media -->
+  <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Pratinjau media">
+    <div id="lightboxPanel" class="lightbox-panel">
+      <div id="lightboxStage" class="lightbox-stage"></div>
+      <div class="lightbox-bar">
+        <div id="lightboxTitle" class="lightbox-title"></div>
+        <div class="lightbox-actions">
+          <button id="lightboxDownload" class="dl-btn" type="button">Download</button>
+          <button id="lightboxClose" class="close-btn" type="button">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Skrip Verifikasi Sandi Sinkron -->
+  <script>
+    (function () {
+      var ACCESS_PASS = "Sfaa55555";
+      var gate = document.getElementById("passwordGate");
+      var input = document.getElementById("passwordInput");
+      var err = document.getElementById("passwordErr");
+
+      window.isGalleryUnlocked = false;
+
+      window.lockGalleryGate = function () {
+        window.isGalleryUnlocked = false;
+        var lb = document.getElementById("lightbox");
+        if (lb) {
+          var vid = lb.querySelector("video");
+          if (vid) vid.pause();
+          lb.classList.remove("open");
+        }
+        input.value = "";
+        err.textContent = "";
+        gate.classList.remove("hidden");
+      };
+
+      window.checkGalleryPass = function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        var val = (input.value || "").trim();
+        if (val === ACCESS_PASS) {
+          window.isGalleryUnlocked = true;
+          err.textContent = "";
+          input.value = "";
+          gate.classList.add("hidden");
+          if (typeof window.startLoadGallery === "function") {
+            window.startLoadGallery();
+          }
+        } else {
+          err.textContent = "Sandi salah. Silakan coba lagi.";
+          input.value = "";
+          input.focus();
+        }
+        return false;
+      };
+
+      document.addEventListener("visibilitychange", function () {
+        if (document.hidden) {
+          window.lockGalleryGate();
+        }
+      });
+
+      input.focus();
+    })();
+  </script>
+
+  <!-- Skrip Galeri Supabase -->
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://xuptiqwbrsrypacyzkhp.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1cHRpcXdicnNyeXBhY3l6a2hwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNDgyNDAsImV4cCI6MjExMjYyNDI0MH0.hVPxKBm8ha32unjthfBpFCqz7ETFxB4QslZby91Zxy8";
+    const BUCKET = "gallery";
+    const BASE_PREFIX = "sfaa";
+    const STORAGE_KEY = "sfaa_gallery_categories_v1";
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const countBadge = document.getElementById("countBadge");
+    const categoryFiltersEl = document.getElementById("categoryFilters");
+    const galleryContainer = document.getElementById("galleryContainer");
+    const typeButtons = document.querySelectorAll("#typeFilters .filter-btn");
+
+    const lightbox = document.getElementById("lightbox");
+    const lightboxPanel = document.getElementById("lightboxPanel");
+    const lightboxStage = document.getElementById("lightboxStage");
+    const lightboxTitle = document.getElementById("lightboxTitle");
+    const lightboxDownload = document.getElementById("lightboxDownload");
+    const lightboxClose = document.getElementById("lightboxClose");
+
+    let allItems = [];
+    let categoriesList = ["Umum"];
+    let currentCategory = "all";
+    let currentType = "all";
+    let activeMedia = null;
+
+    function slugify(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40);
+    }
+
+    function normalizeCategoryLabel(raw = "") {
+      return raw.trim().replace(/\s+/g, " ").slice(0, 32);
+    }
+
+    function isVideo(name = "") {
+      return /\.(mp4|mov|webm|ogg|m4v)$/i.test(name);
+    }
+
+    function isImage(name = "") {
+      return /\.(jpg|jpeg|png|webp|gif)$/i.test(name);
+    }
+
+    async function downloadMedia(url, fileName, btn) {
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("Gagal mengambil file");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+      } catch (_) {
+        window.open(url, "_blank", "noopener,noreferrer");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    }
+
+    function openLightbox(item, url) {
+      activeMedia = { item, url };
+      lightboxStage.innerHTML = "";
+      lightboxTitle.textContent = `[${item.categoryLabel}] ${item.name}`;
+      lightboxDownload.textContent = "Download";
+
+      if (isVideo(item.name)) {
+        const vid = document.createElement("video");
+        vid.src = url;
+        vid.controls = true;
+        vid.autoplay = true;
+        vid.playsInline = true;
+        lightboxStage.appendChild(vid);
+      } else {
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = item.name;
+        lightboxStage.appendChild(img);
+      }
+
+      lightbox.classList.add("open");
+    }
+
+    function closeLightbox() {
+      const playingVideo = lightboxStage.querySelector("video");
+      if (playingVideo) playingVideo.pause();
+      lightbox.classList.remove("open");
+      activeMedia = null;
+    }
+
+    lightboxDownload.addEventListener("click", () => {
+      if (!activeMedia) return;
+      downloadMedia(activeMedia.url, activeMedia.item.name, lightboxDownload);
+    });
+
+    lightboxClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => {
+      if (e.target === lightbox) closeLightbox();
+    });
+    lightboxPanel.addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+    });
+
+    function renderCategoryFilterButtons() {
+      categoryFiltersEl.innerHTML = "";
+
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "filter-btn" + (currentCategory === "all" ? " active" : "");
+      allBtn.textContent = "Semua Kategori";
+      allBtn.addEventListener("click", () => {
+        currentCategory = "all";
+        renderCategoryFilterButtons();
+        renderGallery();
+      });
+      categoryFiltersEl.appendChild(allBtn);
+
+      for (const cat of categoriesList) {
+        const slug = slugify(cat);
+        if (!slug) continue;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "filter-btn" + (currentCategory === slug ? " active" : "");
+        btn.textContent = cat;
+        btn.addEventListener("click", () => {
+          currentCategory = slug;
+          renderCategoryFilterButtons();
+          renderGallery();
+        });
+        categoryFiltersEl.appendChild(btn);
+      }
+    }
+
+    function renderGallery() {
+      const filtered = allItems.filter((item) => {
+        const matchCat = currentCategory === "all" || item.categorySlug === currentCategory;
+        if (!matchCat) return false;
+        if (currentType === "video") return isVideo(item.name);
+        if (currentType === "image") return !isVideo(item.name);
+        return true;
+      });
+
+      countBadge.textContent = `${filtered.length} momen`;
+
+      if (filtered.length === 0) {
+        galleryContainer.className = "empty-box";
+        galleryContainer.textContent = "Belum ada foto atau video Sfaa untuk filter ini.";
+        return;
+      }
+
+      galleryContainer.className = "grid";
+      galleryContainer.innerHTML = "";
+
+      for (const item of filtered) {
+        const videoItem = isVideo(item.name);
+        const imageItem = isImage(item.name);
+        if (!videoItem && !imageItem) continue;
+
+        const { data } = supabase.storage.from(BUCKET).getPublicUrl(item.fullPath);
+        const url = data.publicUrl;
+
+        const card = document.createElement("div");
+        card.className = "media-card";
+
+        const cBadge = document.createElement("span");
+        cBadge.className = "media-badge";
+        cBadge.textContent = item.categoryLabel;
+        card.appendChild(cBadge);
+
+        if (videoItem) {
+          const vid = document.createElement("video");
+          vid.className = "media-thumb";
+          vid.src = url;
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.preload = "metadata";
+          card.appendChild(vid);
+
+          const tBadge = document.createElement("span");
+          tBadge.className = "type-badge";
+          tBadge.textContent = "Video";
+          card.appendChild(tBadge);
+        } else {
+          const img = document.createElement("img");
+          img.className = "media-thumb";
+          img.src = url;
+          img.alt = item.name;
+          img.loading = "lazy";
+          card.appendChild(img);
+        }
+
+        const cap = document.createElement("div");
+        cap.className = "caption";
+        cap.textContent = item.name;
+        card.appendChild(cap);
+
+        card.addEventListener("click", () => openLightbox(item, url));
+        galleryContainer.appendChild(card);
+      }
+    }
+
+    async function discoverFolders() {
+      const folderMap = new Map();
+      let saved = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (Array.isArray(parsed)) saved = parsed;
+      } catch (_) {}
+
+      for (const raw of ["Umum", ...saved]) {
+        const clean = normalizeCategoryLabel(raw);
+        const slug = slugify(clean);
+        if (clean && slug && !folderMap.has(slug)) {
+          folderMap.set(slug, clean);
+        }
+      }
+
+      const { data: rootEntries } = await supabase.storage.from(BUCKET).list(BASE_PREFIX, {
+        limit: 100
+      });
+
+      if (Array.isArray(rootEntries)) {
+        for (const item of rootEntries) {
+          if (item.name && !item.name.startsWith(".") && item.id === null) {
+            const slug = slugify(item.name);
+            if (slug && !folderMap.has(slug)) {
+              const pretty = item.name
+                .replace(/[-_]+/g, " ")
+                .replace(/\b\w/g, (ch) => ch.toUpperCase());
+              folderMap.set(slug, pretty);
+            }
+          }
+        }
+      }
+
+      categoriesList = Array.from(folderMap.values());
+      renderCategoryFilterButtons();
+
+      return Array.from(folderMap.entries()).map(([slug, label]) => ({
+        slug,
+        label,
+        path: `${BASE_PREFIX}/${slug}`
+      }));
+    }
+
+    async function loadGallery() {
+      countBadge.textContent = "Menghubungkan...";
+      const folders = await discoverFolders();
+      const items = [];
+
+      for (const folder of folders) {
+        const { data, error } = await supabase.storage.from(BUCKET).list(folder.path, {
+          limit: 100,
+          sortBy: { column: "created_at", order: "desc" }
+        });
+
+        if (error) {
+          countBadge.textContent = "Offline";
+          galleryContainer.className = "empty-box";
+          galleryContainer.textContent = `Galeri Sfaa belum terhubung ke Supabase (${error.message}).`;
+          return;
+        }
+
+        for (const f of (data || [])) {
+          if (f.name && !f.name.startsWith(".")) {
+            items.push({
+              fullPath: `${folder.path}/${f.name}`,
+              name: f.name,
+              categorySlug: folder.slug,
+              categoryLabel: folder.label,
+              createdAt: f.created_at || ""
+            });
+          }
+        }
+      }
+
+      items.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+      allItems = items;
+      renderGallery();
+    }
+
+    typeButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        typeButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentType = btn.dataset.type;
+        renderGallery();
+      });
+    });
+
+    window.startLoadGallery = loadGallery;
+    if (window.isGalleryUnlocked) {
+      loadGallery();
+    }
+  </script>
+</body>
+</html>

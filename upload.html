@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sfaa Gallery / Upload</title>
+  <style>
+    :root {
+      --bg: #07090d;
+      --card: rgba(17, 22, 32, 0.82);
+      --border: rgba(255, 255, 255, 0.1);
+      --text: #f3f5f8;
+      --muted: #9aa4b5;
+      --accent: #ffffff;
+      --grad: linear-gradient(90deg, #9b6bff, #38bdf8);
+      --ok: #34d399;
+      --err: #f87171;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 20% 0%, rgba(124, 58, 237, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(14, 165, 233, 0.16), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 20px 16px 48px;
+    }
+    .wrap { max-width: 640px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #38bdf8; }
+    .link-btn {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 22px;
+      backdrop-filter: blur(16px);
+      margin-bottom: 18px;
+    }
+    h1 { font-size: 22px; margin-bottom: 6px; }
+    .sub { color: var(--muted); font-size: 14px; line-height: 1.5; margin-bottom: 18px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(8, 11, 17, 0.85);
+      color: var(--text);
+      font-size: 14px;
+      margin-bottom: 14px;
+      outline: none;
+    }
+    .new-cat-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .new-cat-row input[type="text"] {
+      margin-bottom: 0;
+      flex: 1;
+    }
+    .btn-secondary {
+      padding: 12px 15px;
+      border-radius: 14px;
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      background: rgba(56, 189, 248, 0.14);
+      color: #bae6fd;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .dropzone {
+      display: block;
+      border: 1.5px dashed rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      padding: 24px 16px;
+      text-align: center;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.02);
+      margin-bottom: 12px;
+    }
+    .dropzone strong { display: block; font-size: 15px; margin-bottom: 4px; }
+    .dropzone span { color: var(--muted); font-size: 12px; }
+    input[type="file"] { display: none; }
+    .file-info { font-size: 13px; color: var(--muted); min-height: 20px; margin-bottom: 10px; }
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--grad);
+      transition: width 0.25s ease;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #090c10;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; }
+    .status { margin-top: 12px; font-size: 13px; line-height: 1.5; min-height: 20px; }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+    h2 { font-size: 18px; margin-bottom: 4px; }
+    .list { margin-top: 14px; display: grid; gap: 10px; }
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .item-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .folder-tag {
+      display: inline-block;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      margin-right: 8px;
+    }
+    .del-btn {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.12);
+      color: #fca5a5;
+      font-size: 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand"><span class="dot"></span> Sfaa Gallery / Upload</div>
+      <a class="link-btn" href="index.html">Lihat galeri ↗</a>
+    </div>
+
+    <div class="card">
+      <h1>Tambah Momen Sfaa</h1>
+      <p class="sub">Pilih kategori yang ada atau buat kategori baru bebas sesuai keinginan sebelum mengunggah.</p>
+
+      <label for="categorySelect">Pilih kategori / folder</label>
+      <select id="categorySelect"></select>
+
+      <label for="newCategoryInput">Atau tambah kategori baru</label>
+      <div class="new-cat-row">
+        <input id="newCategoryInput" type="text" placeholder="Contoh: Liburan, Kampus, OOTD" />
+        <button id="addCategoryBtn" class="btn-secondary" type="button">+ Tambah</button>
+      </div>
+
+      <label for="titleInput">Judul / keterangan (opsional)</label>
+      <input id="titleInput" type="text" placeholder="Contoh: Momen Sfaa hari ini" />
+
+      <label class="dropzone" for="fileInput">
+        <strong>Pilih foto atau video</strong>
+        <span>JPG, PNG, WEBP, MP4, MOV · Maks. 50 MB / file</span>
+      </label>
+      <input id="fileInput" type="file" accept="image/*,video/*" />
+
+      <div id="fileInfo" class="file-info">Belum ada file dipilih</div>
+      <div class="progress-track"><div id="progressBar" class="progress-fill"></div></div>
+
+      <button id="uploadBtn" class="btn-primary" type="button">Upload ke galeri</button>
+      <div id="statusMsg" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Isi galeri Sfaa</h2>
+      <p class="sub">Daftar media Sfaa yang tersimpan di folder sfaa pada bucket gallery.</p>
+      <div id="mediaList" class="list">Memuat daftar...</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+    const SUPABASE_URL = "https://xuptiqwbrsrypacyzkhp.supabase.co";
+    const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh1cHRpcXdicnNyeXBhY3l6a2hwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwNDgyNDAsImV4cCI6MjExMjYyNDI0MH0.hVPxKBm8ha32unjthfBpFCqz7ETFxB4QslZby91Zxy8";
+    const BUCKET = "gallery";
+    const BASE_PREFIX = "sfaa";
+    const STORAGE_KEY = "sfaa_gallery_categories_v1";
+    const DEFAULT_CATEGORIES = ["Umum"];
+    const MAX_BYTES = 50 * 1024 * 1024;
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const categorySelect = document.getElementById("categorySelect");
+    const newCategoryInput = document.getElementById("newCategoryInput");
+    const addCategoryBtn = document.getElementById("addCategoryBtn");
+    const titleInput = document.getElementById("titleInput");
+    const fileInput = document.getElementById("fileInput");
+    const fileInfo = document.getElementById("fileInfo");
+    const progressBar = document.getElementById("progressBar");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const statusMsg = document.getElementById("statusMsg");
+    const mediaList = document.getElementById("mediaList");
+
+    let categories = [];
+
+    function setStatus(text, type = "") {
+      statusMsg.textContent = text;
+      statusMsg.className = "status" + (type ? " " + type : "");
+    }
+
+    function slugify(str) {
+      return (str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 40);
+    }
+
+    function normalizeCategoryLabel(raw = "") {
+      return raw.trim().replace(/\s+/g, " ").slice(0, 32);
+    }
+
+    function saveCategories() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(categories));
+      } catch (_) {}
+    }
+
+    function loadSavedCategories() {
+      let saved = [];
+      try {
+        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        if (Array.isArray(parsed)) saved = parsed;
+      } catch (_) {}
+
+      const merged = [];
+      const seen = new Set();
+      for (const item of [...DEFAULT_CATEGORIES, ...saved]) {
+        const clean = normalizeCategoryLabel(item);
+        const key = slugify(clean);
+        if (clean && key && !seen.has(key)) {
+          seen.add(key);
+          merged.push(clean);
+        }
+      }
+      categories = merged;
+      saveCategories();
+    }
+
+    function renderCategorySelect(selectedLabel = "") {
+      const prev = selectedLabel || categorySelect.value;
+      categorySelect.innerHTML = "";
+      for (const label of categories) {
+        const opt = document.createElement("option");
+        opt.value = label;
+        opt.textContent = label;
+        categorySelect.appendChild(opt);
+      }
+      if (prev && categories.includes(prev)) {
+        categorySelect.value = prev;
+      }
+    }
+
+    function addCustomCategory() {
+      const label = normalizeCategoryLabel(newCategoryInput.value);
+      const slug = slugify(label);
+      if (!label || !slug) {
+        setStatus("Masukkan nama kategori terlebih dahulu.", "err");
+        return;
+      }
+      const existing = categories.find((c) => slugify(c) === slug);
+      if (!existing) {
+        categories.push(label);
+        saveCategories();
+        renderCategorySelect(label);
+        setStatus(`Kategori "${label}" ditambahkan.`, "ok");
+      } else {
+        renderCategorySelect(existing);
+        setStatus(`Kategori "${existing}" sudah tersedia dan dipilih.`, "ok");
+      }
+      newCategoryInput.value = "";
+    }
+
+    addCategoryBtn.addEventListener("click", addCustomCategory);
+    newCategoryInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addCustomCategory();
+      }
+    });
+
+    fileInput.addEventListener("change", () => {
+      const file = fileInput.files?.[0];
+      if (!file) {
+        fileInfo.textContent = "Belum ada file dipilih";
+        progressBar.style.width = "0%";
+        return;
+      }
+      const mb = (file.size / (1024 * 1024)).toFixed(2);
+      fileInfo.textContent = `${file.name} (${mb} MB)`;
+      progressBar.style.width = "15%";
+    });
+
+    async function discoverFolders() {
+      const folderMap = new Map();
+      for (const label of categories) {
+        const slug = slugify(label);
+        if (slug) folderMap.set(slug, label);
+      }
+
+      const { data: rootEntries, error } = await supabase.storage.from(BUCKET).list(BASE_PREFIX, {
+        limit: 100
+      });
+
+      if (!error && Array.isArray(rootEntries)) {
+        for (const item of rootEntries) {
+          if (item.name && !item.name.startsWith(".") && item.id === null) {
+            const slug = slugify(item.name);
+            if (slug && !folderMap.has(slug)) {
+              const pretty = item.name
+                .replace(/[-_]+/g, " ")
+                .replace(/\b\w/g, (ch) => ch.toUpperCase());
+              folderMap.set(slug, pretty);
+              categories.push(pretty);
+            }
+          }
+        }
+        saveCategories();
+        renderCategorySelect();
+      }
+
+      return Array.from(folderMap.entries()).map(([slug, label]) => ({
+        slug,
+        label,
+        path: `${BASE_PREFIX}/${slug}`
+      }));
+    }
+
+    async function loadFiles() {
+      mediaList.textContent = "Memuat daftar...";
+      const folders = await discoverFolders();
+      const entries = [];
+
+      for (const folder of folders) {
+        const { data, error } = await supabase.storage.from(BUCKET).list(folder.path, {
+          limit: 100,
+          sortBy: { column: "created_at", order: "desc" }
+        });
+
+        if (error) {
+          mediaList.innerHTML = `<div class="status err">Gagal memuat daftar: ${error.message}</div>`;
+          return;
+        }
+
+        const files = (data || []).filter((item) => item.name && !item.name.startsWith("."));
+        for (const f of files) {
+          entries.push({
+            fullPath: `${folder.path}/${f.name}`,
+            name: f.name,
+            folderLabel: folder.label,
+            createdAt: f.created_at || ""
+          });
+        }
+      }
+
+      entries.sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)));
+
+      if (entries.length === 0) {
+        mediaList.innerHTML = `<div class="sub" style="margin:0">Belum ada media Sfaa di bucket gallery.</div>`;
+        return;
+      }
+
+      mediaList.innerHTML = "";
+      for (const entry of entries) {
+        const row = document.createElement("div");
+        row.className = "item";
+
+        const metaEl = document.createElement("div");
+        metaEl.className = "item-meta";
+
+        const tag = document.createElement("span");
+        tag.className = "folder-tag";
+        tag.textContent = entry.folderLabel;
+
+        const nameEl = document.createElement("span");
+        nameEl.textContent = entry.name;
+
+        metaEl.append(tag, nameEl);
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "del-btn";
+        delBtn.type = "button";
+        delBtn.textContent = "Hapus";
+        delBtn.addEventListener("click", async () => {
+          delBtn.disabled = true;
+          const { error: delErr } = await supabase.storage.from(BUCKET).remove([entry.fullPath]);
+          if (delErr) {
+            setStatus("Gagal menghapus: " + delErr.message, "err");
+            delBtn.disabled = false;
+          } else {
+            setStatus("File dihapus: " + entry.name, "ok");
+            loadFiles();
+          }
+        });
+
+        row.append(metaEl, delBtn);
+        mediaList.appendChild(row);
+      }
+    }
+
+    uploadBtn.addEventListener("click", async () => {
+      const file = fileInput.files?.[0];
+      if (!file) {
+        setStatus("Silakan pilih foto atau video terlebih dahulu.", "err");
+        return;
+      }
+      if (file.size > MAX_BYTES) {
+        setStatus("Ukuran file melebihi batas 50 MB.", "err");
+        return;
+      }
+
+      const typedNew = normalizeCategoryLabel(newCategoryInput.value);
+      let chosenLabel = categorySelect.value || "Umum";
+      if (typedNew) {
+        addCustomCategory();
+        chosenLabel = normalizeCategoryLabel(newCategoryInput.value) || chosenLabel;
+      }
+      const folderSlug = slugify(chosenLabel) || "umum";
+      const folderPath = `${BASE_PREFIX}/${folderSlug}`;
+
+      uploadBtn.disabled = true;
+      progressBar.style.width = "45%";
+      setStatus(`Mengunggah ke kategori ${chosenLabel}...`);
+
+      const parts = file.name.split(".");
+      const ext = parts.length > 1 ? "." + parts.pop().toLowerCase() : "";
+      const captionSlug = slugify(titleInput.value);
+      const baseSlug = slugify(parts.join(".")) || "momen";
+      const fullPath = `${folderPath}/${Date.now()}-${captionSlug ? captionSlug + "-" : ""}${baseSlug}${ext}`;
+
+      try {
+        const { error } = await supabase.storage.from(BUCKET).upload(fullPath, file, {
+          cacheControl: "3600",
+          upsert: false,
+          contentType: file.type || undefined
+        });
+
+        if (error) {
+          progressBar.style.width = "0%";
+          setStatus("Upload gagal: " + error.message, "err");
+          uploadBtn.disabled = false;
+          return;
+        }
+
+        progressBar.style.width = "100%";
+        setStatus(`Berhasil! Media masuk ke kategori ${chosenLabel}.`, "ok");
+        titleInput.value = "";
+        fileInput.value = "";
+        fileInfo.textContent = "Belum ada file dipilih";
+        await loadFiles();
+      } catch (err) {
+        progressBar.style.width = "0%";
+        setStatus("Upload gagal: " + (err?.message || "Failed to fetch"), "err");
+      } finally {
+        uploadBtn.disabled = false;
+      }
+    });
+
+    loadSavedCategories();
+    renderCategorySelect();
+    loadFiles();
+  </script>
+</body>
+</html>
